@@ -113,6 +113,18 @@ def placeholder_if_none(text):
     return "".join(random.choice(chars) for _ in range(20))
 
 
+def visible_week_range(offset_x, width):
+    if offset_x + width < 0:
+        return 0, 0
+    if offset_x > GRAPH_WEEKS * TILE_STEP:
+        return GRAPH_WEEKS, GRAPH_WEEKS
+    first_week = max(0, min(GRAPH_WEEKS,
+                             (offset_x - TILE_SIZE + TILE_STEP - 1) // TILE_STEP))
+    last_week = max(0, min(GRAPH_WEEKS,
+                           (offset_x + width) // TILE_STEP + 1))
+    return first_week, last_week
+
+
 class Download:
     def __init__(self, url, file, force_update):
         self.file = file
@@ -272,9 +284,10 @@ class User:
         travel = (graph_width - screen.width) / 2
         offset_x = int(-math.sin(badge.ticks / 5000) * travel + travel + tilt.x * PARALLAX_SHIFT)
         offset_y = GRAPH_TOP - int(tilt.y * PARALLAX_SHIFT)
+        first_week, last_week = visible_week_range(offset_x, screen.width)
 
         for y in range(GRAPH_DAYS):
-            for x in range(GRAPH_WEEKS):
+            for x in range(first_week, last_week):
                 pos_x = x * TILE_STEP - offset_x
                 if pos_x + TILE_SIZE < 0 or pos_x > screen.width:
                     continue
